@@ -62,7 +62,7 @@
 {#- Incremental window: from the start of the year containing (max date - lookback), minus 6 days so the week that
     spans New Year is read whole. The final SELECT only writes rows dated on/after that start, so no partial
     period overwrites a complete one (same fix as the Google Ads package, PR #6). -#}
-{%- set incremental_start = "dateadd(day, -6, date_trunc('year', (select dateadd(day,-" ~ var('bingads_lookback_days', 31) ~ ",max(date)) from " ~ this ~ "))::date)" -%}
+{%- set incremental_start = bingads_incremental_start() -%}
 
 WITH
     {% if var('currency') != 'USD' -%}
