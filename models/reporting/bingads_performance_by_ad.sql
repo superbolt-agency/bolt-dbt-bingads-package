@@ -15,7 +15,7 @@
     rolled up.
 
     Incremental: daily runs reprocess from the start of the year containing
-    (max date - bingads_lookback_days). Reading whole periods keeps the coarser
+    (max date - bingads_lookback_days), minus 6 days (see incremental_start). Reading whole periods keeps the coarser
     roll-ups complete; data older than the conversion lookback does not change.
     Run --full-refresh periodically to rebuild history and refresh ad/campaign
     metadata on older rows.
@@ -59,6 +59,11 @@
                     |list
                     -%}
 
+{#- Incremental window: from the start of the year containing (max date - lookback), minus 6 days so the week that
+    spans New Year is read whole. The final SELECT only writes rows dated on/after that start, so no partial
+    period overwrites a complete one (same fix as the Google Ads package, PR #6). -#}
+{%- set incremental_start = "dateadd(day, -6, date_trunc('year', (select dateadd(day,-" ~ var('bingads_lookback_days', 31) ~ ",max(date)) from " ~ this ~ "))::date)" -%}
+
 WITH
     {% if var('currency') != 'USD' -%}
     currency AS
@@ -86,7 +91,7 @@ WITH
     LEFT JOIN currency USING(date)
     {%- endif %}
     {% if is_incremental() -%}
-    where date >= date_trunc('year', (select dateadd(day,-{{ var('bingads_lookback_days', 31) }},max(date)) from {{ this }}))::date
+    where date >= {{ incremental_start }}
     {%- endif %}
     ),
 
@@ -149,6 +154,7 @@ FROM
     ({% for date_granularity in date_granularity_list -%}
     SELECT *
     FROM performance_{{date_granularity}}
+    {% if is_incremental() -%} WHERE date >= {{ incremental_start }} {%- endif %}
     {% if not loop.last %}UNION ALL
     {% endif %}
 
