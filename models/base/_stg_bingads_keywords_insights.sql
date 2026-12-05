@@ -84,8 +84,8 @@ WITH insights AS
         ad_group_id,
         keyword_id,
         {% for goal in goals -%}
-        COALESCE(SUM(CASE WHEN goal = '{{ goal }}' THEN {{ bingads_conv }} ELSE 0 END), 0)                as "{{ get_bingads_clean_conversion_name(goal) }}",
-        COALESCE(SUM(CASE WHEN goal = '{{ goal }}' THEN {{ conv_value_map[bingads_conv] }} ELSE 0 END), 0) as "{{ get_bingads_clean_conversion_name(goal) }}_value"
+        COALESCE(SUM(CASE WHEN goal = '{{ goal | replace("'", "''") }}' THEN {{ bingads_conv }} ELSE 0 END), 0)                as "{{ get_bingads_clean_conversion_name(goal) }}",
+        COALESCE(SUM(CASE WHEN goal = '{{ goal | replace("'", "''") }}' THEN {{ conv_value_map[bingads_conv] }} ELSE 0 END), 0) as "{{ get_bingads_clean_conversion_name(goal) }}_value"
         {%- if not loop.last %},{%- endif %}
         {% endfor %}
     FROM {{ convtype_relation }}
