@@ -103,8 +103,8 @@ WITH insights AS
         date,
         campaign_id,
         {% for conversion in conversions -%}
-        COALESCE(SUM(CASE WHEN goal = '{{conversion}}' THEN {{ bingads_conv }} ELSE 0 END), 0) as "{{get_bingads_clean_conversion_name(conversion)}}",
-        COALESCE(SUM(CASE WHEN goal = '{{conversion}}' THEN {{ conv_value_map[bingads_conv] }} ELSE 0 END), 0) as "{{get_bingads_clean_conversion_name(conversion)}}_value"
+        COALESCE(SUM(CASE WHEN goal = '{{ conversion | replace("'", "''") }}' THEN {{ bingads_conv }} ELSE 0 END), 0) as "{{get_bingads_clean_conversion_name(conversion)}}",
+        COALESCE(SUM(CASE WHEN goal = '{{ conversion | replace("'", "''") }}' THEN {{ conv_value_map[bingads_conv] }} ELSE 0 END), 0) as "{{get_bingads_clean_conversion_name(conversion)}}_value"
         {%- if not loop.last %},{%- endif %}
         {% endfor %}
     FROM convtype_raw
